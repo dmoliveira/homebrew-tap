@@ -201,15 +201,45 @@
           grid-template-columns: 1fr;
         }
       }
+      body { background: #f5f3ec; font-family: system-ui, sans-serif; }
+      .container { max-width: 1140px; }
+      .hero {
+        background: linear-gradient(90deg, #102e2c 32%, transparent 80%),
+          url("homebrew-tap.webp") right 56% / 63% auto no-repeat, #102e2c;
+        padding: clamp(1.5rem, 4vw, 3.5rem); box-shadow: none;
+      }
+      .hero h1 { font: 500 clamp(2.7rem, 5vw, 4.6rem)/1 Georgia, serif; letter-spacing: -.05em; }
+      .hero p { max-width: min(45%, 39ch); line-height: 1.55; color: #e0f0e6; }
+      .hero .btn-primary { background: #ffdda4; border-color: transparent; }
+      .grid .card { min-width: 0; padding: 1.5rem; box-shadow: 0 4px 14px #2e42390a; }
+      .grid h2 { font-size: 1.45rem; letter-spacing: -.04em; }
+      .grid .support { background: #eeeee3; border-color: #d6ddce; }
+      .code { white-space: pre-wrap; overflow-wrap: anywhere; padding: 1rem; line-height: 1.7; }
+      .installer { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1rem; }
+      select, button { font: 600 .94rem system-ui; min-height: 44px; border-radius: .65rem; padding: .6rem .8rem; border: 1px solid #678880; }
+      select { min-width: 0; flex: 1; color: #0b4339; background: white; }
+      button { color: white; background: var(--accent); cursor: pointer; }
+      button:hover { background: var(--accent-strong); }
+      .list li { padding-block: .4rem; }
+      :focus-visible { outline: 3px solid #d67520; outline-offset: 4px; }
+      @media (max-width: 720px) {
+        .hero { background: linear-gradient(transparent, #102e2c 35vw), url("homebrew-tap.webp") center -7vw / 100% auto no-repeat, #102e2c; padding-top: 33vw; }
+        .hero p { max-width: 100%; }
+        .hero-actions { gap: .5rem; }
+        .hero .btn { font-size: .86rem; }
+        .grid { grid-template-columns: minmax(0,1fr); }
+        .grid .support { order: 1; }
+        .grid .card { padding: 1.1rem; }
+        .installer label { flex-basis: 100%; }
+      }
     </style>
   </head>
   <body>
     <main class="container">
       <section class="hero">
-        <h1>Homebrew Tap Docs</h1>
+        <h1>Homebrew Tap</h1>
         <p>
-          Documentation hub for <code>dmoliveira/tap</code> formulas, maintenance workflows,
-          and AI agent safety guidance.
+          Install command-line tools from <code>dmoliveira/tap</code>. Choose a formula below to get the exact commands.
         </p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="https://github.com/dmoliveira/homebrew-tap#readme">Open README</a>
@@ -219,15 +249,20 @@
 
       <section class="grid">
         <article class="card">
-          <h2>Quick Start</h2>
-          <p>Install the tap and your first formula:</p>
-          <div class="code">brew tap dmoliveira/tap
-brew install sk</div>
-          <div class="tag-row">
-            <span class="tag">sk</span>
-            <span class="tag">loopmux</span>
-            <span class="tag">opencode-tmux-mem</span>
+          <h2>Install a formula</h2>
+          <div class="installer">
+            <label for="formula">Formula</label>
+            <select id="formula">
+              <option>sk</option>
+              <option>loopmux</option>
+              <option>opencode-tmux-mem</option>
+              <option>iot-utils</option>
+            </select>
+            <button type="button" id="copy" aria-live="polite" hidden>Copy</button>
           </div>
+          <pre class="code" id="install" aria-live="polite">brew tap dmoliveira/tap
+brew install sk</pre>
+          <a id="source" href="https://github.com/dmoliveira/homebrew-tap/blob/main/Formula/sk.rb">View formula source ↗</a>
         </article>
 
         <aside class="card support">
@@ -258,5 +293,27 @@ brew install sk</div>
         </article>
       </section>
     </main>
+    <script>
+      const formula = document.getElementById("formula");
+      const command = document.getElementById("install");
+      const copy = document.getElementById("copy");
+      function update() {
+        command.textContent = `brew tap dmoliveira/tap\nbrew install ${formula.value}`;
+        document.getElementById("source").href = `https://github.com/dmoliveira/homebrew-tap/blob/main/Formula/${formula.value}.rb`;
+        copy.textContent = "Copy";
+      }
+      formula.addEventListener("change", update);
+      window.addEventListener("pageshow", update);
+      copy.hidden = !navigator.clipboard;
+      copy.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(command.textContent);
+          copy.textContent = "Copied";
+        } catch {
+          copy.textContent = "Select manually";
+        }
+        setTimeout(() => { copy.textContent = "Copy"; }, 2200);
+      });
+    </script>
   </body>
 </html>
