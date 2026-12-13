@@ -232,6 +232,18 @@
         .grid .card { padding: 1.1rem; }
         .installer label { flex-basis: 100%; }
       }
+      .shelf:not([hidden]) { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .75rem; margin-top: 1.1rem; }
+      .shelf button { display: grid; gap: .55rem; align-content: start; background: #fffcf5; color: #163b35; text-align: left; padding: 1.1rem; border-radius: 1rem; border-color: #d6ded1; }
+      .shelf strong { font: 700 .95rem/1.3 ui-monospace,monospace; overflow-wrap: anywhere; }
+      .shelf span { font-size: .87rem; font-weight: 450; line-height: 1.4; }
+      .shelf button::before { content: attr(data-mark); font: 1.35rem/1.4 Georgia,serif; color: #a84d12; }
+      .shelf button:is(:hover,[aria-pressed=true]) { background: #dbece0; border-color: #196651; box-shadow: inset 0 -4px #196651; }
+      @media (max-width: 850px) {
+        .shelf:not([hidden]) { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; }
+        .shelf button { padding: .8rem; gap: .3rem; }
+        .shelf strong { font-size: .85rem; }
+        .shelf span { font-size: .8rem; }
+      }
     </style>
   </head>
   <body>
@@ -247,6 +259,12 @@
         </div>
       </section>
 
+      <div class="shelf" role="group" aria-label="Choose a formula by task" hidden>
+        <button data-mark="01" data-tool="sk"><strong>sk</strong><span>Store keys in macOS Keychain.</span></button>
+        <button data-mark="02" data-tool="loopmux"><strong>loopmux</strong><span>Repeat prompts in tmux panes.</span></button>
+        <button data-mark="03" data-tool="opencode-tmux-mem"><strong>opencode-tmux-mem</strong><span>Map OpenCode memory use to panes.</span></button>
+        <button data-mark="04" data-tool="iot-utils"><strong>iot-utils</strong><span>Verify Arduino and ESP32 projects.</span></button>
+      </div>
       <section class="grid">
         <article class="card">
           <h2>Install a formula</h2>
@@ -297,7 +315,18 @@ brew install sk</pre>
       const formula = document.getElementById("formula");
       const command = document.getElementById("install");
       const copy = document.getElementById("copy");
+      const shelf = document.querySelector(".shelf");
+      for (const button of shelf.children) {
+        button.onclick = () => {
+          formula.value = button.dataset.tool;
+          update();
+        };
+      }
+      shelf.hidden = false;
       function update() {
+        for (const button of shelf.children) {
+          button.setAttribute("aria-pressed", String(button.dataset.tool === formula.value));
+        }
         command.textContent = `brew tap dmoliveira/tap\nbrew install ${formula.value}`;
         document.getElementById("source").href = `https://github.com/dmoliveira/homebrew-tap/blob/main/Formula/${formula.value}.rb`;
         copy.textContent = "Copy";
